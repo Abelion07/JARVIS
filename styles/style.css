@@ -1,0 +1,803 @@
+:root {
+  --neon: #00f2ff;
+  --dark-glass: rgba(5, 15, 25, 0.7);
+  --border-glow: rgba(0, 242, 255, 0.3);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #01050a;
+  color: #c0f0f5;
+  font-family: "Rajdhani", sans-serif;
+  min-height: 100vh;
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+  font-size: 18px;
+  /* Finom háttérrács */
+  background-image:
+    linear-gradient(rgba(0, 242, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 242, 255, 0.03) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+
+/* Navigáció - a sci-fi és a modern keveréke */
+nav {
+  width: 80px;
+  background: rgba(0, 10, 20, 0.9);
+  border-right: 1px solid var(--border-glow);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 40px 0;
+  align-items: center;
+}
+
+.nav-icon {
+  width: 45px;
+  height: 45px;
+  border: 1px solid var(--border-glow);
+  border-radius: 8px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: 0.3s;
+  background: rgba(0, 242, 255, 0.05);
+}
+
+.nav-icon:hover {
+  box-shadow: 0 0 15px var(--neon);
+  border-color: var(--neon);
+  background: rgba(0, 242, 255, 0.2);
+}
+
+.nav-icon.is-active {
+  border-color: var(--neon);
+  box-shadow: 0 0 18px rgba(0, 242, 255, 0.25);
+  background: rgba(0, 242, 255, 0.18);
+}
+
+.control-panel {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  bottom: 20px;
+  width: min(360px, calc(100vw - 140px));
+  z-index: 30;
+  padding: 18px;
+  border: 1px solid var(--border-glow);
+  border-radius: 20px;
+  background: rgba(2, 12, 24, 0.94);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transform: translateX(calc(100% + 28px));
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.control-panel.is-open {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.control-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.control-panel-close,
+.panel-button {
+  border: 1px solid var(--border-glow);
+  border-radius: 12px;
+  background: rgba(0, 242, 255, 0.08);
+  color: #c0f0f5;
+  font: inherit;
+}
+
+.control-panel-close {
+  width: 38px;
+  height: 38px;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.control-panel-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.panel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel-block {
+  border: 1px solid rgba(0, 242, 255, 0.12);
+  border-radius: 16px;
+  background: rgba(0, 12, 24, 0.4);
+  padding: 14px;
+}
+
+.panel-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-family: "Orbitron", sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--neon);
+}
+
+.panel-item {
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0, 242, 255, 0.1);
+}
+
+.panel-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.panel-item-title {
+  font-size: 1rem;
+}
+
+.panel-item-meta,
+.panel-empty {
+  margin-top: 4px;
+  color: rgba(192, 240, 245, 0.74);
+  font-size: 0.88rem;
+}
+
+.panel-live {
+  color: #00ff88;
+}
+
+.panel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.panel-button {
+  padding: 12px 14px;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* Dashboard rács */
+.dashboard {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 340px minmax(0, 1fr);
+  grid-template-areas:
+    "mission weather netwatch"
+    "globe globe stats";
+  gap: 15px;
+  padding: 20px;
+  min-width: 0;
+  min-height: 0;
+  height: 100vh;
+  transition: transform 180ms ease, opacity 180ms ease, filter 180ms ease;
+}
+
+/* Hybrid Card Stílus */
+.card {
+  background: var(--dark-glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glow);
+  border-radius: 15px;
+  padding: 15px;
+  position: relative;
+  box-shadow: inset 0 0 20px rgba(0, 242, 255, 0.05);
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Sci-fi díszítés a sarkokban */
+.card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  border-top: 2px solid var(--neon);
+  border-right: 2px solid var(--neon);
+  border-radius: 0 15px 0 0;
+  opacity: 0.6;
+}
+
+h3 {
+  font-family: "Orbitron", sans-serif;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin: 0 0 15px 0;
+  color: var(--neon);
+  display: flex;
+  justify-content: space-between;
+}
+
+.data-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(0, 242, 255, 0.1);
+  font-size: 1.02rem;
+  min-width: 0;
+}
+
+/* Globe méretezés */
+#globe-container {
+  grid-area: globe;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 6px;
+}
+
+#globe-viz {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+body.focus-mode .stats-card,
+body.focus-mode .netwatch-card,
+body.focus-mode #globe-container {
+  opacity: 0.55;
+  filter: saturate(0.8);
+}
+
+body.compact-globe #globe-viz {
+  max-height: 260px;
+}
+
+body.grid-hidden {
+  background-image: none;
+}
+
+.weather-big {
+  font-size: 3.3rem;
+  font-family: "Orbitron";
+  text-shadow: 0 0 10px var(--neon);
+}
+
+.tag {
+  background: rgba(0, 242, 255, 0.1);
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  border: 1px solid var(--border-glow);
+}
+
+#mission-module {
+  grid-area: mission;
+  min-height: 0;
+  height: 100%;
+}
+
+.lower-card {
+  height: 100%;
+}
+
+.netwatch-card {
+  grid-area: netwatch;
+}
+
+.stats-card {
+  grid-area: stats;
+}
+
+.weather-card {
+  grid-area: weather;
+}
+
+.card-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 242, 255, 0.4) transparent;
+}
+
+.card-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.card-scroll::-webkit-scrollbar-thumb {
+  background: rgba(0, 242, 255, 0.3);
+  border-radius: 999px;
+}
+
+.mono-panel {
+  font-family: monospace;
+  font-size: 0.88rem;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 10px;
+  border-radius: 5px;
+}
+
+.mission-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+}
+
+.mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.mission-head h3 {
+  margin: 0;
+  padding-top: 2px;
+}
+
+.mission-add,
+.mission-add-inline,
+.mission-submit,
+.mission-toggle,
+.mission-delete,
+.mission-close {
+  border: 1px solid var(--border-glow);
+  background: rgba(0, 242, 255, 0.08);
+  color: #c0f0f5;
+  font: inherit;
+}
+
+.mission-add,
+.mission-add-inline,
+.mission-submit {
+  border-radius: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+.mission-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+}
+
+.weather-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.weather-summary {
+  text-align: center;
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+.weather-summary p {
+  margin: 10px 0 6px;
+}
+
+.mission-item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto 40px;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid rgba(0, 242, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(0, 12, 24, 0.45);
+}
+
+.mission-item.is-done {
+  opacity: 0.65;
+}
+
+.mission-item.is-done .mission-title {
+  text-decoration: line-through;
+}
+
+.mission-toggle,
+.mission-delete,
+.mission-close {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.mission-toggle {
+  font-size: 1.1rem;
+}
+
+.mission-delete,
+.mission-close {
+  font-size: 1.3rem;
+}
+
+.mission-copy {
+  min-width: 0;
+  align-self: center;
+}
+
+.mission-title {
+  font-size: 1rem;
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+
+.mission-meta {
+  color: rgba(192, 240, 245, 0.8);
+  font-size: 0.88rem;
+  line-height: 1;
+}
+
+.mission-status {
+  align-self: center;
+  white-space: nowrap;
+}
+
+.mission-empty {
+  padding: 18px;
+  border: 1px dashed rgba(0, 242, 255, 0.22);
+  border-radius: 14px;
+  text-align: center;
+  background: rgba(0, 12, 24, 0.3);
+}
+
+.mission-empty p {
+  margin: 0 0 12px 0;
+}
+
+.mission-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(1, 5, 10, 0.72);
+  backdrop-filter: blur(16px);
+}
+
+.mission-modal-backdrop.is-hidden {
+  display: none;
+}
+
+.mission-modal {
+  width: min(100%, 420px);
+  border: 1px solid var(--border-glow);
+  border-radius: 18px;
+  padding: 18px;
+  background: rgba(2, 12, 24, 0.95);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.mission-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.mission-modal-head h3 {
+  margin: 0;
+}
+
+.mission-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mission-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mission-field span {
+  font-size: 0.82rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: rgba(192, 240, 245, 0.82);
+}
+
+.mission-field input,
+.mission-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid rgba(0, 242, 255, 0.16);
+  border-radius: 12px;
+  background: rgba(0, 10, 20, 0.88);
+  color: #c0f0f5;
+  font: inherit;
+}
+
+.mission-field input:focus,
+.mission-field select:focus,
+.mission-add:focus,
+.mission-add-inline:focus,
+.mission-submit:focus,
+.mission-toggle:focus,
+.mission-delete:focus,
+.mission-close:focus {
+  outline: none;
+  border-color: var(--neon);
+  box-shadow: 0 0 0 2px rgba(0, 242, 255, 0.16);
+}
+
+.modal-open {
+  overflow: hidden;
+}
+
+@media (max-width: 1024px) {
+  body {
+    height: auto;
+    overflow-y: scroll;
+  }
+
+  .dashboard {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    grid-template-areas:
+      "mission weather"
+      "netwatch stats"
+      "globe globe";
+    height: auto;
+  }
+
+  #globe-container {
+    min-height: unset;
+  }
+
+  #globe-viz {
+    height: 280px;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    display: block;
+    height: auto;
+    padding-bottom: 92px;
+    background-size: 22px 22px;
+    font-size: 19px;
+  }
+
+  nav {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    top: auto;
+    z-index: 20;
+    width: auto;
+    height: 68px;
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 10px;
+    padding: 0 12px;
+    border: 1px solid var(--border-glow);
+    border-radius: 18px;
+    background: rgba(2, 12, 24, 0.9);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+  }
+
+  .control-panel {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    bottom: 92px;
+    width: auto;
+    transform: translateY(calc(100% + 24px));
+  }
+
+  .control-panel.is-open {
+    transform: translateY(0);
+  }
+
+  .nav-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+  }
+
+  .dashboard {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "globe"
+      "weather"
+      "mission"
+      "netwatch"
+      "stats";
+    gap: 12px;
+    padding: 12px;
+    height: auto;
+  }
+
+  .card {
+    border-radius: 18px;
+    padding: 16px;
+  }
+
+  .card::after {
+    width: 16px;
+    height: 16px;
+  }
+
+  h3 {
+    font-size: 0.82rem;
+    letter-spacing: 1.4px;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .data-row {
+    font-size: 1.02rem;
+    gap: 12px;
+  }
+
+  .data-row span:first-child {
+    max-width: 68%;
+  }
+
+  #globe-container {
+    order: 0;
+  }
+
+  #globe-viz {
+    height: 250px;
+  }
+
+  .weather-big {
+    font-size: 2.8rem;
+  }
+
+  .tag {
+    font-size: 0.72rem;
+    padding: 3px 7px;
+  }
+
+  #mission-module,
+  .lower-card,
+  .mission-card {
+    height: auto;
+  }
+
+  .card-scroll,
+  .mission-list {
+    overflow: visible;
+  }
+
+  .mission-item {
+    grid-template-columns: 34px minmax(0, 1fr) auto 34px;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .mission-title {
+    font-size: 0.98rem;
+  }
+
+  .mission-meta {
+    font-size: 0.82rem;
+  }
+
+  .mission-modal {
+    padding: 16px;
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  body {
+    padding-bottom: 88px;
+    font-size: 18px;
+  }
+
+  .dashboard {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  h3 {
+    font-size: 0.76rem;
+    margin-bottom: 12px;
+  }
+
+  .data-row {
+    font-size: 0.98rem;
+    padding: 7px 0;
+  }
+
+  #globe-container {
+    min-height: unset;
+  }
+
+  #globe-viz {
+    height: 240px;
+  }
+
+  .weather-big {
+    font-size: 2.45rem;
+  }
+
+  .mission-head {
+    align-items: flex-start;
+  }
+
+  .mission-add {
+    padding: 8px 10px;
+  }
+
+  .mission-item {
+    grid-template-columns: 32px minmax(0, 1fr) auto 32px;
+    border-radius: 12px;
+  }
+
+  .mission-toggle,
+  .mission-delete,
+  .mission-close {
+    width: 32px;
+    height: 32px;
+  }
+
+  .mission-meta {
+    font-size: 0.78rem;
+  }
+
+  .mission-modal-backdrop {
+    align-items: flex-end;
+    padding: 12px;
+  }
+
+  .mission-modal {
+    width: 100%;
+    padding: 14px;
+    border-radius: 18px;
+  }
+}
