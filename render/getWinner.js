@@ -13,14 +13,14 @@ export default async function getWinner() {
 
     return {
       status: "Error",
-      date: new Date().toLocaleDateString("hu-HU"),
+      date: "Nincs dátum",
       winner: "Lekerdezes sikertelen",
     };
   }
 
   return {
     status: "Connected",
-    date: data?.date ?? new Date().toLocaleDateString("hu-HU"),
+    date: data?.datum,
     winner: data?.nyertesnev ?? "Nincs adat",
   };
 }
